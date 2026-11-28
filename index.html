@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Superhero Runner - Atiq(AMAAKA)</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 15px;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: radial-gradient(circle at top, #19436b, #071426 65%, #020711);
+}
+
+.app {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.creator {
+    text-align: center;
+    color: #ffd166;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin: 5px;
+}
+
+h1 {
+    text-align: center;
+    font-size: clamp(28px, 5vw, 46px);
+    margin: 5px 0 20px;
+    color: #ffffff;
+    text-shadow: 0 0 18px #4de8ff;
+}
+
+.panel {
+    background: #091a2df2;
+    border: 1px solid #4de8ff77;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 12px 35px #0008;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+.intro, .hint, .help {
+    color: #b7c9dc;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.character-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 13px;
+}
+
+.character-card {
+    background: linear-gradient(145deg, #173858, #0a1b31);
+    color: white;
+    border: 1px solid #54728e;
+    border-radius: 13px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.character-card:hover {
+    transform: translateY(-4px);
+    border-color: #4de8ff;
+    box-shadow: 0 0 18px #4de8ff66;
+}
+
+.character-card img {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+    display: block;
+    margin: auto auto 8px;
+    background: #ffffff12;
+    border-radius: 9px;
+}
+
+.character-card small {
+    display: block;
+    color: #b7c9dc;
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.stat {
+    background: #102b49;
+    border: 1px solid #4de8ff55;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-weight: bold;
+}
+
+.stat span {
+    color: #ffd166;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.btn {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-weight: bold;
+    background: #4de8ff;
+    color: #061324;
+}
+
+.btn.secondary {
+    background: #294764;
+    color: white;
+    border: 1px solid #6b8aa8;
+}
+
+.btn.gold {
+    background: #ffd166;
+    color: #251400;
+}
+
+.progress-container {
+    height: 11px;
+    background: #20364e;
+    border-radius: 20px;
+    margin: 13px 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4de8ff, #ffd166);
+    transition: width .2s;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid #5bdcff88;
+    border-radius: 12px;
+    background: #081a2c;
+}
+
+.message {
+    min-height: 25px;
+    text-align: center;
+    color: #ffd166;
+    font-weight: bold;
+    margin-top: 9px;
+}
+
+.touch-controls {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.touch-controls button {
+    width: 75px;
+    font-size: 22px;
+}
+
+.center-screen {
+    text-align: center;
+    padding: 35px 12px;
+}
+
+.center-screen h2 {
+    color: #ffd166;
+    font-size: 35px;
+}
+
+.center-screen button {
+    margin: 6px;
+}
+
+.muted {
+    color: #b7c9dc;
+    line-height: 1.5;
+}
+
+.help {
+    font-size: 13px;
+}
+
+@media (max-width: 550px) {
+    body {
+        padding: 8px;
+    }
+
+    .panel {
+        padding: 12px;
+    }
+
+    .character-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat {
+        font-size: 13px;
+        padding: 7px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+<div class="creator">Atiq(AMAAKA)</div>
+
+<h1>SUPERHERO RUNNER</h1>
+
+<!-- CHARACTER SELECTION -->
+
+<section id="selectScreen" class="screen active panel">
+
+    <h2 style="text-align:center">
+        Choose Your Superhero
+    </h2>
+
+    <p class="intro">
+        Select your favourite superhero!
+        Collect special items and avoid villains.
+    </p>
+
+    <div id="characterGrid" class="character-grid"></div>
+
+    <p class="hint">
+        11 Superheroes • 3 Lanes • 20 Levels • 3 Lives
+    </p>
+
+</section>
+
+
+<!-- GAME SCREEN -->
+
+<section id="gameScreen" class="screen panel">
+
+    <div class="topbar">
+
+        <div class="stats">
+
+            <div class="stat">
+                Hero: <span id="heroName">---</span>
+            </div>
+
+            <div class="stat">
+                Level: <span id="levelValue">1</span>/20
+            </div>
+
+            <div class="stat">
+                Score: <span id="scoreValue">0</span>
+            </div>
+
+            <div class="stat">
+                Lives: <span id="livesValue">3</span>
+            </div>
+
+            <div class="stat">
+                Items: <span id="itemsValue">0</span>/10
+            </div>
+
+        </div>
+
+        <div>
+            <button id="pauseBtn" class="btn gold">
+                Pause
+            </button>
+
+            <button id="exitBtn" class="btn secondary">
+                Exit (Esc)
+            </button>
+        </div>
+
+    </div>
+
+    <div class="progress-container">
+        <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <canvas id="gameCanvas" width="850" height="520"></canvas>
+
+    <div id="message" class="message"></div>
+
+    <div class="touch-controls">
+        <button id="leftBtn" class="btn secondary">◀</button>
+        <button id="rightBtn" class="btn secondary">▶</button>
+    </div>
+
+    <p class="help">
+        Move: ← / → or A / D<br>
+        Pause/Resume: Space or P<br>
+        Exit: Esc<br>
+        Collect 10 items to complete each level!
+    </p>
+
+</section>
+
+
+<!-- PAUSE SCREEN -->
+
+<section id="pauseScreen" class="screen panel center-screen">
+
+    <h2>GAME PAUSED</h2>
+
+    <p class="muted">
+        Your game is paused.
+    </p>
+
+    <button id="resumeBtn" class="btn">
+        Resume Game
+    </button>
+
+    <button id="pauseExitBtn" class="btn secondary">
+        Exit to Character Selection
+    </button>
+
+</section>
+
+
+<!-- GAME OVER SCREEN -->
+
+<section id="gameOverScreen" class="screen panel center-screen">
+
+    <h2>GAME OVER</h2>
+
+    <p id="gameOverText" class="muted"></p>
+
+    <button id="retryBtn" class="btn">
+        Play Again
+    </button>
+
+    <button id="gameOverSelectBtn" class="btn secondary">
+        Choose Another Hero
+    </button>
+
+</section>
+
+
+<!-- CHAMPION SCREEN -->
+
+<section id="championScreen" class="screen panel center-screen">
+
+    <h2>YOU ARE A CHAMPION!</h2>
+
+    <p id="championText" class="muted"></p>
+
+    <button id="championPlayBtn" class="btn">
+        Play Again
+    </button>
+
+    <button id="championSelectBtn" class="btn secondary">
+        Choose Another Hero
+    </button>
+
+</section>
+
+<p class="help">
+    A browser game made by Ansari Mohd Atiq Ahmed(AMAAKA)
+</p>
+
+</main>
+
+
+<script>
+
+// ======================================
+// 1. SUPERHERO INFORMATION
+// ======================================
+
+const characters = [
+
+{
+    name: "Batman",
+    image: "assets/batman.jpg",
+    item: "🦇",
+    itemName: "Bats",
+    villains: ["🃏 Joker", "❓ Riddler"]
+},
+
+{
+    name: "Spider-Man",
+    image: "assets/spiderman.jpg",
+    item: "🕸️",
+    itemName: "Webs",
+    villains: ["🎃 Green Goblin", "🦏 Rhinoceros"]
+},
+
+{
+    name: "Thor",
+    image: "assets/thor.jpg",
+    item: "🔨",
+    itemName: "Mjölnir",
+    villains: ["🤖 Robot Man", "💀 Destroyer"]
+},
+
+{
+    name: "Captain America",
+    image: "assets/captain-america.jpg",
+    item: "🛡️",
+    itemName: "Shield",
+    villains: ["🐍 Hydra", "💀 Red Skull"]
+},
+
+{
+    name: "Superman",
+    image: "assets/superman.jpg",
+    item: "🪙",
+    itemName: "Coins",
+    villains: ["🟢 Green Stone", "🦹 Lex Luthor"]
+},
+
+{
+    name: "Wonder Woman",
+    image: "assets/wonder-woman.jpg",
+    item: "🧪",
+    itemName: "Mystery Serum",
+    villains: ["⚡ Thunderstorm", "⚔️ Ares"]
+},
+
+{
+    name: "Iron Man",
+    image: "assets/iron-man.jpg",
+    item: "⚡",
+    itemName: "Arc Reactor",
+    villains: ["🦠 Virus", "🐉 Mandarin"]
+},
+
+{
+    name: "Hulk",
+    image: "assets/hulk.jpg",
+    item: "💚",
+    itemName: "Green Heart",
+    villains: ["🔊 Speaker GG", "💪 Abomination"]
+},
+
+{
+    name: "Scarlet Witch",
+    image: "assets/scarlet-witch.jpg",
+    item: "📚",
+    itemName: "Books",
+    villains: ["💜 Purple Heart", "🧙 Agatha Harkness"]
+},
+
+{
+    name: "Raven",
+    image: "assets/raven.jpg",
+    item: "📚",
+    itemName: "Books",
+    villains: ["👿 Fear Demon", "😈 Trigon"]
+},
+
+{
+    name: "Valkyrie",
+    image: "assets/valkyrie.jpg",
+    item: "⚔️",
+    itemName: "Sword",
+    villains: ["🐍 Loki", "🗡️ Hela"]
+},
+
+{
+    name: "Flash",
+    image: "assets/flash.jpg",
+    item: "⚡",
+    itemName: "Speed Force",
+    villains: ["🔴 Reverse-Flash", "❄️ Captain Cold"]
+},
+
+{
+    name: "Robin",
+    image: "assets/robin.jpg",
+    item: "⭐",
+    itemName: "Robin Emblem",
+    villains: ["🦹 Slade", "🩸 Brother Blood"]
+},
+
+{
+    name: "Black Widow",
+    image: "assets/black-widow.jpg",
+    item: "⌖",
+    itemName: "Widow's Bite",
+    villains: ["🎯 Taskmaster", "💀 Crossbones"]
+},
+
+{
+    name: "Hawkeye",
+    image: "assets/hawkeye.jpg",
+    item: "🏹",
+    itemName: "Arrows",
+    villains: ["🎯 Bullseye", "🏹 Trick Shot"]
+},
+
+{
+    name: "Loki",
+    image: "assets/loki.jpg",
+    item: "💚",
+    itemName: "Loki's Scepter",
+    villains: ["🔥 Surtur", "👑 Thanos"]
+},
+
+{
+    name: "Aquaman",
+    image: "assets/aquaman.jpg",
+    item: "🔱",
+    itemName: "Trident",
+    villains: ["🦈 Black Manta", "🌊 Ocean Master"]
+},
+
+{
+    name: "Green Lantern",
+    image: "assets/green-lantern.jpg",
+    item: "💍",
+    itemName: "Power Ring",
+    villains: ["🟡 Sinestro", "🔴 Atrocitus"]
+},
+
+{
+    name: "Dr. Doom",
+    image: "assets/dr-doom.jpg",
+    item: "🟢",
+    itemName: "Doom Energy",
+    villains: ["⏳ Kang", "🔥 Mephisto"]
+},
+
+{
+    name: "Black Panther",
+    image: "assets/black-panther.jpg",
+    item: "🐾",
+    itemName: "Vibranium Claws",
+    villains: ["⚔️ Killmonger", "🔊 Klaw"]
+},
+
+{
+    name: "Dr. Strange",
+    image: "assets/dr-strange.jpg",
+    item: "🔮",
+    itemName: "Eye of Agamotto",
+    villains: ["🟢 Dormammu", "🪄 Baron Mordo"]
+},
+
+{
+    name: "Hela",
+    image: "assets/hela.jpg",
+    item: "💀",
+    itemName: "Necrosword",
+    villains: ["⚡ Thor", "🔥 Surtur"]
+},
+
+{
+    name: "Shazam",
+    image: "assets/shazam.jpg",
+    item: "⚡",
+    itemName: "Shazam Lightning",
+    villains: ["⚫ Black Adam", "👹 Sabbac"]
+},
+
+{
+    name: "Ghost Rider",
+    image: "assets/ghost-rider.jpg",
+    item: "🔥",
+    itemName: "Hellfire",
+    villains: ["😈 Blackheart", "💀 Mephisto"]
+},
+
+{
+    name: "Deadpool",
+    image: "assets/deadpool.jpg",
+    item: "🗡️",
+    itemName: "Dual Katanas",
+    villains: ["🦾 Ajax", "🎯 T-Ray"]
+}
+
+];
+
+
+// ======================================
+// 2. GAME VARIABLES
+// ======================================
+
+const $ = id => document.getElementById(id);
+
+const screens = [
+    "selectScreen",
+    "gameScreen",
+    "pauseScreen",
+    "gameOverScreen",
+    "championScreen"
+];
+
+let selectedCharacter = null;
+
+let score = 0;
+let lives = 3;
+let level = 1;
+let collected = 0;
+
+let playerLane = 1;
+
+let objects = [];
+
+let running = false;
+let paused = false;
+
+let animationId = 0;
+let lastTime = 0;
+let spawnTimer = 0;
+let messageTimer = 0;
+
+const LEVEL_GOAL = 10;
+
+
+// ======================================
+// 3. CANVAS SETTINGS
+// ======================================
+
+const canvas = $("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const WIDTH = canvas.width;
+const HEIGHT = canvas.height;
+
+const lanePositions = [
+    WIDTH / 6,
+    WIDTH / 2,
+    WIDTH * 5 / 6
+];
+
+const playerY = HEIGHT - 100;
+
+let heroImage = new Image();
+
+
+// ======================================
+// 4. SCREEN MANAGEMENT
+// ======================================
+
+function showScreen(screenId) {
+
+    screens.forEach(id => {
+        $(id).classList.toggle("active", id === screenId);
+    });
+
+}
+
+
+// ======================================
+// 5. CREATE CHARACTER SELECTION CARDS
+// ======================================
+
+const characterGrid = $("characterGrid");
+
+characters.forEach(character => {
+
+    const card = document.createElement("button");
+
+    card.type = "button";
+    card.className = "character-card";
+
+    const image = document.createElement("img");
+
+    image.src = character.image;
+    image.alt = character.name + " logo";
+
+    image.onerror = function() {
+        this.style.display = "none";
+    };
+
+    const name = document.createElement("b");
+    name.textContent = character.name;
+
+    const details = document.createElement("small");
+
+    details.textContent =
+        "Collect: " + character.item + " " +
+        character.itemName +
+        " | Avoid: " +
+        character.villains.join(" / ");
+
+    card.append(image, name, details);
+
+    card.addEventListener("click", () => {
+        startGame(character);
+    });
+
+    characterGrid.appendChild(card);
+
+});
+
+
+// ======================================
+// 6. START GAME
+// ======================================
+
+function startGame(character) {
+
+    selectedCharacter = character;
+
+    score = 0;
+    lives = 3;
+    level = 1;
+    collected = 0;
+
+    playerLane = 1;
+
+    objects = [];
+
+    spawnTimer = 0;
+    lastTime = 0;
+    messageTimer = 0;
+
+    heroImage = new Image();
+    heroImage.src = character.image;
+
+    $("message").textContent = "";
+
+    updateStats();
+
+    running = true;
+    paused = false;
+
+    showScreen("gameScreen");
+
+    cancelAnimationFrame(animationId);
+
+    animationId = requestAnimationFrame(gameLoop);
+
+}
+
+
+// ======================================
+// 7. UPDATE GAME INFORMATION
+// ======================================
+
+function updateStats() {
+
+    $("heroName").textContent =
+        selectedCharacter.name;
+
+    $("levelValue").textContent = level;
+
+    $("scoreValue").textContent = score;
+
+    $("livesValue").textContent = lives;
+
+    $("itemsValue").textContent = collected;
+
+    $("progressBar").style.width =
+        (collected / LEVEL_GOAL * 100) + "%";
+
+}
+
+
+// ======================================
+// 8. MOTIVATIONAL MESSAGES
+// ======================================
+
+function showMessage(text, duration = 2) {
+
+    $("message").textContent = text;
+
+    messageTimer = duration;
+
+}
+
+
+// ======================================
+// 9. PLAYER MOVEMENT
+// ======================================
+
+function movePlayer(direction) {
+
+    if (!running || paused) return;
+
+    playerLane += direction;
+
+    if (playerLane < 0) {
+        playerLane = 0;
+    }
+
+    if (playerLane > 2) {
+        playerLane = 2;
+    }
+
+}
+
+
+// ======================================
+// 10. CREATE COLLECTIBLES AND VILLAINS
+// ======================================
+
+function spawnObject() {
+
+    const isCollectible = Math.random() < 0.55;
+
+    const lane = Math.floor(Math.random() * 3);
+
+    let symbol;
+
+    if (isCollectible) {
+
+        symbol = selectedCharacter.item;
+
+    } else {
+
+        const villains = selectedCharacter.villains;
+
+        symbol = villains[
+            Math.floor(Math.random() * villains.length)
+        ];
+
+    }
+
+    objects.push({
+
+        lane: lane,
+
+        y: -40,
+
+        type: isCollectible ? "item" : "villain",
+
+        symbol: symbol,
+
+        speed: 190 + level * 17
+
+    });
+
+}
+
+
+// ======================================
+// 11. DRAW GAME BACKGROUND
+// ======================================
+
+function drawBackground() {
+
+    const gradient = ctx.createLinearGradient(
+        0, 0, 0, HEIGHT
+    );
+
+    gradient.addColorStop(0, "#153d5d");
+    gradient.addColorStop(1, "#06101e");
+
+    ctx.fillStyle = gradient;
+
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Road
+
+    ctx.fillStyle = "#0a1726";
+
+    ctx.fillRect(70, 0, WIDTH - 140, HEIGHT);
+
+    // Lane dividers
+
+    ctx.strokeStyle = "#46627b";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([18, 18]);
+
+    ctx.beginPath();
+
+    ctx.moveTo(WIDTH / 3, 0);
+    ctx.lineTo(WIDTH / 3, HEIGHT);
+
+    ctx.moveTo(WIDTH * 2 / 3, 0);
+    ctx.lineTo(WIDTH * 2 / 3, HEIGHT);
+
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    // Lane labels
+
+    ctx.fillStyle = "#b8c9dc";
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText("LEFT", lanePositions[0], 25);
+    ctx.fillText("MIDDLE", lanePositions[1], 25);
+    ctx.fillText("RIGHT", lanePositions[2], 25);
+
+}
+
+
+// ======================================
+// 12. DRAW PLAYER
+// ======================================
+
+function drawPlayer() {
+
+    const x = lanePositions[playerLane];
+
+    const size = 78;
+
+    ctx.save();
+
+    ctx.shadowColor = "#4de8ff";
+    ctx.shadowBlur = 16;
+
+    if (
+        heroImage.complete &&
+        heroImage.naturalWidth > 0
+    ) {
+
+        ctx.drawImage(
+            heroImage,
+            x - size / 2,
+            playerY - size / 2,
+            size,
+            size
+        );
+
+    } else {
+
+        ctx.fillStyle = "#4de8ff";
+
+        ctx.beginPath();
+
+        ctx.arc(x, playerY, 30, 0, Math.PI * 2);
+
+        ctx.fill();
+
+        ctx.fillStyle = "#061324";
+        ctx.font = "bold 12px Arial";
+
+        ctx.fillText(
+            selectedCharacter.name,
+            x,
+            playerY + 48
+        );
+
+    }
+
+    ctx.restore();
+
+}
+
+
+// ======================================
+// 13. DRAW OBJECTS
+// ======================================
+
+function drawObjects() {
+
+    objects.forEach(object => {
+
+        const x = lanePositions[object.lane];
+
+        ctx.font = "42px Segoe UI Emoji, sans-serif";
+
+        ctx.textAlign = "center";
+
+        ctx.fillStyle =
+            object.type === "item" ? "#ffd166" : "#ff7188";
+
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 12;
+
+        ctx.fillText(
+            object.symbol,
+            x,
+            object.y
+        );
+
+        ctx.shadowBlur = 0;
+
+    });
+
+}
+
+
+// ======================================
+// 14. DRAW COMPLETE GAME
+// ======================================
+
+function drawGame() {
+
+    drawBackground();
+
+    drawObjects();
+
+    drawPlayer();
+
+}
+
+
+// ======================================
+// 15. HANDLE COLLECTIBLE
+// ======================================
+
+function collectItem() {
+
+    collected++;
+
+    score += 10;
+
+    if (collected % 3 === 0) {
+
+        const messages = [
+            "Awesome!",
+            "Good Job!",
+            "You're winning this level!",
+            "You are Surviving it, Bro!"
+        ];
+
+        const randomMessage =
+            messages[Math.floor(Math.random() * messages.length)];
+
+        showMessage(randomMessage);
+
+    }
+
+    if (collected >= LEVEL_GOAL) {
+
+        if (level === 20) {
+
+            updateStats();
+
+            winGame();
+
+            return;
+
+        }
+
+        level++;
+
+        collected = 0;
+
+        objects = [];
+
+        spawnTimer = 0;
+
+        showMessage(
+            "You completed this Level! Level Up!",
+            2.5
+        );
+
+    }
+
+}
+
+
+// ======================================
+// 16. HANDLE VILLAIN COLLISION
+// ======================================
+
+function hitVillain() {
+
+    lives--;
+
+    showMessage("Watch out! You lost a life!");
+
+    if (lives <= 0) {
+
+        updateStats();
+
+        endGame();
+
+    }
+
+}
+
+
+// ======================================
+// 17. MAIN GAME LOOP
+// ======================================
+
+function gameLoop(timestamp) {
+
+    if (!running || paused) return;
+
+    let deltaTime = lastTime
+        ? Math.min((timestamp - lastTime) / 1000, 0.04)
+        : 0;
+
+    lastTime = timestamp;
+
+    // Increase obstacle frequency with each level
+
+    const spawnInterval = Math.max(
+        0.40,
+        1.20 - level * 0.035
+    );
+
+    spawnTimer += deltaTime;
+
+    if (spawnTimer >= spawnInterval) {
+
+        spawnObject();
+
+        // Higher levels can produce additional obstacles
+
+        if (level >= 6 && Math.random() < 0.25) {
+            spawnObject();
+        }
+
+        if (level >= 12 && Math.random() < 0.30) {
+            spawnObject();
+        }
+
+        spawnTimer = 0;
+
+    }
+
+    // Move objects
+
+    for (let i = objects.length - 1; i >= 0; i--) {
+
+        const object = objects[i];
+
+        object.y +=
+            (object.speed + level * 8) * deltaTime;
+
+        // Collision check
+
+        if (
+            object.lane === playerLane &&
+            Math.abs(object.y - playerY) < 43
+        ) {
+
+            if (object.type === "item") {
+
+                collectItem();
+
+            } else {
+
+                hitVillain();
+
+            }
+
+            objects.splice(i, 1);
+
+            if (!running) return;
+
+            updateStats();
+
+            continue;
+
+        }
+
+        // Remove objects after leaving screen
+
+        if (object.y > HEIGHT + 50) {
+
+            objects.splice(i, 1);
+
+        }
+
+    }
+
+    // Message timer
+
+    if (messageTimer > 0) {
+
+        messageTimer -= deltaTime;
+
+        if (messageTimer <= 0) {
+            $("message").textContent = "";
+        }
+
+    }
+
+    updateStats();
+
+    drawGame();
+
+    animationId = requestAnimationFrame(gameLoop);
+
+}
+
+
+// ======================================
+// 18. PAUSE GAME
+// ======================================
+
+function pauseGame() {
+
+    if (!running || paused) return;
+
+    paused = true;
+
+    showScreen("pauseScreen");
+
+}
+
+
+// ======================================
+// 19. RESUME GAME
+// ======================================
+
+function resumeGame() {
+
+    if (!running || !paused) return;
+
+    paused = false;
+
+    lastTime = 0;
+
+    showScreen("gameScreen");
+
+    animationId = requestAnimationFrame(gameLoop);
+
+}
+
+
+// ======================================
+// 20. GAME OVER
+// ======================================
+
+function endGame() {
+
+    running = false;
+
+    paused = false;
+
+    cancelAnimationFrame(animationId);
+
+    $("gameOverText").textContent =
+        "Final Score: " + score +
+        " | You reached Level " + level;
+
+    showScreen("gameOverScreen");
+
+}
+
+
+// ======================================
+// 21. COMPLETE ALL 20 LEVELS
+// ======================================
+
+function winGame() {
+
+    running = false;
+
+    paused = false;
+
+    cancelAnimationFrame(animationId);
+
+    $("championText").textContent =
+        selectedCharacter.name +
+        " completed all 20 levels! Final Score: " +
+        score;
+
+    showScreen("championScreen");
+
+}
+
+
+// ======================================
+// 22. EXIT TO CHARACTER SELECTION
+// ======================================
+
+function exitToSelection() {
+
+    running = false;
+
+    paused = false;
+
+    cancelAnimationFrame(animationId);
+
+    selectedCharacter = null;
+
+    showScreen("selectScreen");
+
+}
+
+
+// ======================================
+// 23. KEYBOARD CONTROLS
+// ======================================
+
+document.addEventListener("keydown", function(event) {
+
+    const key = event.key.toLowerCase();
+
+    if (key === "arrowleft" || key === "a") {
+
+        event.preventDefault();
+
+        movePlayer(-1);
+
+    }
+
+    else if (key === "arrowright" || key === "d") {
+
+        event.preventDefault();
+
+        movePlayer(1);
+
+    }
+
+    else if (key === " " || key === "p") {
+
+        event.preventDefault();
+
+        if (running && !paused) {
+
+            pauseGame();
+
+        } else if (running && paused) {
+
+            resumeGame();
+
+        }
+
+    }
+
+    else if (key === "escape" && running) {
+
+        if (
+            confirm(
+                "Exit this game and return to character selection?"
+            )
+        ) {
+
+            exitToSelection();
+
+        }
+
+    }
+
+});
+
+
+// ======================================
+// 24. BUTTON CONTROLS
+// ======================================
+
+$("leftBtn").addEventListener("click", function() {
+    movePlayer(-1);
+});
+
+$("rightBtn").addEventListener("click", function() {
+    movePlayer(1);
+});
+
+$("pauseBtn").addEventListener("click", pauseGame);
+
+$("resumeBtn").addEventListener("click", resumeGame);
+
+$("exitBtn").addEventListener("click", function() {
+
+    if (
+        confirm(
+            "Exit this game and return to character selection?"
+        )
+    ) {
+
+        exitToSelection();
+
+    }
+
+});
+
+$("pauseExitBtn").addEventListener(
+    "click",
+    exitToSelection
+);
+
+$("retryBtn").addEventListener("click", function() {
+
+    if (selectedCharacter) {
+        startGame(selectedCharacter);
+    }
+
+});
+
+$("gameOverSelectBtn").addEventListener(
+    "click",
+    exitToSelection
+);
+
+$("championPlayBtn").addEventListener("click", function() {
+
+    if (selectedCharacter) {
+        startGame(selectedCharacter);
+    }
+
+});
+
+$("championSelectBtn").addEventListener(
+    "click",
+    exitToSelection
+);
+
+</script>
+
+</body>
+</html>
